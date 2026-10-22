@@ -1,0 +1,11 @@
+{
+  "name": "claude-code-mods",
+  "owner": { "name": "haowang1013" },
+  "plugins": [
+    {
+      "name": "session-status",
+      "source": "./session-status",
+      "description": "Session stats band above the prompt: busy time, turns, tool calls by name, subagent time, tokens, context fill and cost."
+    }
+  ]
+}

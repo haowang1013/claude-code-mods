@@ -1,0 +1,8 @@
+{
+  "name": "session-status",
+  "version": "0.2.0",
+  "description": "Shows the agent's busy time, turn count, tool calls, tokens, context fill and cost above the prompt.",
+  "author": { "name": "haowang1013" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
