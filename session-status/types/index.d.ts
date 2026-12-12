@@ -31,6 +31,10 @@ export type Stats = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'session-status': { stats: Stats }
+    'session-status': {
+      stats: Stats
+      /** Whether the band shows the session id and transcript folder; hidden until the button is pressed. */
+      isSessionShown: boolean
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { Stats } from '../types'
 
@@ -21,6 +21,7 @@ const EMPTY: Stats = {
 }
 
 const stats = atom({ plugin: 'session-status', key: 'stats' } as const, EMPTY)
+const isSessionShown = atom({ plugin: 'session-status', key: 'isSessionShown' } as const, false)
 
 // State kept across a reload may predate a field, so fill gaps from EMPTY.
 const patch = (s: Stats, change: Partial<Stats>): Stats => ({ ...EMPTY, ...s, ...change })
@@ -73,6 +74,15 @@ const tokens = (s: Stats) => {
   const cached = input === 0 ? 0 : Math.round((s.cacheReadTokens / input) * 100)
 
   return `${compact(input)} in (${cached}% cached) ${compact(s.outputTokens)} out`
+}
+
+// The transcript's folder: the transcript itself is `<id>.jsonl` there, and subagents' sit in `<id>/subagents/`.
+const folder = (path: string) => path.replace(/[\\/][^\\/]*$/, '')
+
+const where = async ($: EngineInterface) => {
+  const [id, { transcriptPath }] = await Promise.all([$.session.id(), $.session.info()])
+
+  return { id, folder: transcriptPath === '' ? 'not stored on this machine' : folder(transcriptPath) }
 }
 
 // Row one: time and counts on the left, context and tokens on the right. Row two: tools on the left, cost on the right.
@@ -167,8 +177,25 @@ export const register: Register = on => {
       return next(e)
     }
 
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
     const { left, right, tools, usd } = rows(patch(await read($, stats), {}))
+    const isShown = (await read($, isSessionShown)) === true
+    // Read at each draw: a /clear or a resume moves the session to a new id and file.
+    const session = isShown ? await where($) : null
+
+    // A fixed label column, so a long value wraps under itself and not under the label.
+    const field = (name: string, value: string) => (
+      <Box key={name}>
+        <Box width={9} flexShrink={0}>
+          <Text dimColor>{name}</Text>
+        </Box>
+        <Box flexGrow={1} flexShrink={1}>
+          <Text dimColor mono>
+            {value}
+          </Text>
+        </Box>
+      </Box>
+    )
 
     return (
       <Box flexDirection="column">
@@ -178,8 +205,23 @@ export const register: Register = on => {
         </Box>
         <Box justifyContent="space-between">
           <Text dimColor>{tools}</Text>
-          <Text dimColor>{usd}</Text>
+          <Box columnGap={2} alignItems="center">
+            <Text dimColor>{usd}</Text>
+            <Button
+              key="session"
+              plain
+              dimColor
+              label={isShown ? 'Hide session' : 'Show session'}
+              onPress={() => update($, isSessionShown, shown => !shown)}
+            />
+          </Box>
         </Box>
+        {session === null ? null : (
+          <Box flexDirection="column" marginTop={1}>
+            {field('Session', session.id)}
+            {field('Folder', session.folder)}
+          </Box>
+        )}
       </Box>
     )
   })
