@@ -9,7 +9,7 @@ To switch an existing install:
 /plugin uninstall session-status@claude-code-mods
 /plugin marketplace remove claude-code-mods
 /plugin marketplace add directivegames/agent-skills
-/plugin install session-status@agent-skills
+/plugin install session-status@directivegames
 ```
 
 ## License
