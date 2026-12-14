@@ -1,21 +1,16 @@
 # claude-code-mods
 
-Mods for Claude Code: small plugins that change its interface.
+**Moved.** The session-status mod now lives in Directive Games' agent-skills repo, under
+`plugins/session-status`, and that repo is the plugin marketplace. This repo is archived.
 
-| Mod | What it does |
-| --- | --- |
-| [session-status](session-status) | Stats band above the prompt: busy time, turns, tool calls by name, subagent time, tokens, context fill and cost. |
-
-## Install
-
-In Claude Code:
+To switch an existing install:
 
 ```
-/plugin marketplace add haowang1013/claude-code-mods
-/plugin install session-status@claude-code-mods
+/plugin uninstall session-status@claude-code-mods
+/plugin marketplace remove claude-code-mods
+/plugin marketplace add directivegames/agent-skills
+/plugin install session-status@agent-skills
 ```
-
-Restart the session, or run it with `claude --plugin-dir <path to a mod folder>` to try one without installing.
 
 ## License
 
